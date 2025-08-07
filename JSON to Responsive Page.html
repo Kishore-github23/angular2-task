@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angular 2 Reddit Feed</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      color: #d93f0b;
+      margin-bottom: 10px;
+    }
+
+    .card .selftext {
+      font-size: 0.9rem;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .card .url {
+      font-size: 0.9rem;
+      color: #1a73e8;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .card .score {
+      font-size: 0.8rem;
+      color: #555;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="postContainer"></div>
+
+  <script>
+    async function fetchRedditPosts() {
+      try {
+        const response = await fetch('https://www.reddit.com/r/Angular2.json');
+        const json = await response.json();
+
+        const posts = json.data.children;
+        const container = document.getElementById('postContainer');
+
+        posts.forEach(post => {
+          const data = post.data;
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          card.innerHTML = `
+            <h3>${data.title}</h3>
+            <div class="selftext">${data.selftext_html ? decodeHtml(data.selftext_html) : '<i>No content</i>'}</div>
+            <div class="url"><a href="${data.url}" target="_blank">${data.url}</a></div>
+            <div class="score">Score: ${data.score}</div>
+          `;
+
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Failed to load Reddit posts:", err);
+      }
+    }
+
+    function decodeHtml(html) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = html;
+      return txt.value;
+    }
+
+    fetchRedditPosts();
+  </script>
+</body>
+</html>
